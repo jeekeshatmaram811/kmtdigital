@@ -90,7 +90,7 @@ export default function CheckoutForm({
         name: "KMT Digital",
         description: "Electronics order payment",
         prefill: { name, email, contact: phone },
-        theme: { color: "#f5b400" },
+        theme: { color: "#b45309" },
         handler: async (response) => {
           try {
             const verifyRes = await fetch("/api/verify-payment", {

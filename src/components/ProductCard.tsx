@@ -15,7 +15,7 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition hover:border-accent/50 hover:shadow-lg hover:shadow-black/20"
+      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition hover:border-accent/50 hover:shadow-lg hover:shadow-black/5"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-surface-2">
         {discount > 0 && (

@@ -12,7 +12,7 @@ export type SeedProduct = {
 };
 
 function img(text: string) {
-  return `https://placehold.co/600x600/16213a/f5b400?text=${encodeURIComponent(text)}`;
+  return `https://placehold.co/600x600/eef2f7/0b1220?text=${encodeURIComponent(text)}`;
 }
 
 export const seedProducts: SeedProduct[] = [
@@ -49,7 +49,7 @@ export const seedProducts: SeedProduct[] = [
       "Heart rate & SpO2 monitor",
       "Water resistant IP68",
     ],
-    image: img("Smart+Watch"),
+    image: img("Smart Watch"),
     category: "Electronics",
   },
   {
@@ -121,7 +121,7 @@ export const seedProducts: SeedProduct[] = [
       "LED display",
       "Charges 2 devices at once",
     ],
-    image: img("Power+Bank"),
+    image: img("Power Bank"),
     category: "Electronics",
   },
   {
@@ -157,7 +157,7 @@ export const seedProducts: SeedProduct[] = [
       "Built-in image stabilization",
       "Wi-Fi & app control",
     ],
-    image: img("Action+Camera"),
+    image: img("Action Camera"),
     category: "Electronics",
   },
   {
@@ -175,7 +175,7 @@ export const seedProducts: SeedProduct[] = [
       "1.1\" color display",
       "10-day battery life",
     ],
-    image: img("Fitness+Band"),
+    image: img("Fitness Band"),
     category: "Electronics",
   },
   {
@@ -193,7 +193,7 @@ export const seedProducts: SeedProduct[] = [
       "Ultra-lightweight 79g",
       "RGB lighting",
     ],
-    image: img("Gaming+Mouse"),
+    image: img("Gaming Mouse"),
     category: "Electronics",
   },
 ];
