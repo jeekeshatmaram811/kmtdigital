@@ -3,19 +3,27 @@ import { createHmac, scryptSync, timingSafeEqual } from "crypto";
 const SESSION_COOKIE_NAME = "kmt_admin_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function verifyAdminCredentials(email: string, password: string): boolean {
-  const adminEmail = process.env.ADMIN_EMAIL;
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+// Each admin is a login (email or username) plus a "salt:hash" from
+// scripts/hash-password.ts. The second account is optional.
+function configuredAdmins(): Array<{ login: string; passwordHash: string }> {
+  const pairs = [
+    [process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD_HASH],
+    [process.env.EXTRA_ADMIN_USERNAME, process.env.EXTRA_ADMIN_PASSWORD_HASH],
+  ];
+  return pairs
+    .filter((pair): pair is [string, string] => Boolean(pair[0] && pair[1]))
+    .map(([login, passwordHash]) => ({ login, passwordHash }));
+}
 
-  if (!adminEmail || !passwordHash) {
+export function verifyAdminCredentials(login: string, password: string): boolean {
+  const admin = configuredAdmins().find(
+    (a) => a.login.toLowerCase() === login.trim().toLowerCase()
+  );
+  if (!admin) {
     return false;
   }
 
-  if (email !== adminEmail) {
-    return false;
-  }
-
-  const [salt, storedHashHex] = passwordHash.split(":");
+  const [salt, storedHashHex] = admin.passwordHash.split(":");
   if (!salt || !storedHashHex) {
     return false;
   }

@@ -26,7 +26,7 @@ export default function AdminLoginPage() {
       });
 
       if (!res.ok) {
-        setError("Invalid email or password");
+        setError("Invalid username or password");
         setSubmitting(false);
         return;
       }
@@ -49,8 +49,10 @@ export default function AdminLoginPage() {
           <input
             required
             name="email"
-            type="email"
-            placeholder="Email"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            placeholder="Username or email"
             className="rounded-md border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           />
           <input
