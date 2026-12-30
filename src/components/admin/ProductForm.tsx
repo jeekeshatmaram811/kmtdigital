@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader, { UploadedImage } from "./ImageUploader";
+import VariantEditor, {
+  finalOptions,
+  variantPayload,
+  type EditableOption,
+  type VariantRow,
+} from "./VariantEditor";
+import { combinations, variantKey, type StoreVariant } from "@/lib/variants";
 
 type Category = { id: string; name: string };
 
@@ -23,10 +30,12 @@ type InitialProduct = {
   seoDescription: string | null;
   categoryId: string;
   images: { url: string; altText: string | null }[];
+  options: { name: string; values: string[] }[];
+  variants: StoreVariant[];
 };
 
 const inputClass =
-  "rounded-md border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
+  "w-full min-w-0 rounded-md border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
 const labelClass = "text-sm font-medium text-foreground";
 
 export default function ProductForm({
@@ -68,6 +77,24 @@ export default function ProductForm({
     initialProduct?.seoDescription ?? ""
   );
 
+  const [options, setOptions] = useState<EditableOption[]>(
+    initialProduct?.options.map((o) => ({ ...o, draft: "" })) ?? []
+  );
+  const [variantRows, setVariantRows] = useState<Record<string, VariantRow>>(() =>
+    Object.fromEntries(
+      (initialProduct?.variants ?? []).map((v) => [
+        variantKey(v.options),
+        {
+          price: v.price?.toString() ?? "",
+          stock: v.stock.toString(),
+          sku: v.sku ?? "",
+          imageUrl: v.imageUrl ?? "",
+        },
+      ])
+    )
+  );
+  const usesVariants = finalOptions(options).length > 0;
+
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -95,6 +122,12 @@ export default function ProductForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    const cleanedOptions = finalOptions(options);
+    if (combinations(cleanedOptions).length > 100) {
+      setError("Too many option combinations — keep it to 100 or fewer.");
+      return;
+    }
     setSubmitting(true);
 
     const payload = {
@@ -113,6 +146,8 @@ export default function ProductForm({
       images,
       seoTitle: seoTitle || null,
       seoDescription: seoDescription || null,
+      options: cleanedOptions,
+      variants: variantPayload(options, variantRows),
     };
 
     const res = await fetch(
@@ -155,7 +190,7 @@ export default function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label className={labelClass}>Name</label>
           <input
@@ -190,7 +225,7 @@ export default function ProductForm({
         />
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="flex flex-col gap-1.5">
           <label className={labelClass}>Price (₹)</label>
           <input
@@ -215,12 +250,14 @@ export default function ProductForm({
         <div className="flex flex-col gap-1.5">
           <label className={labelClass}>Stock</label>
           <input
-            required
+            required={!usesVariants}
             type="number"
             min={0}
-            value={stock}
+            value={usesVariants ? "" : stock}
+            disabled={usesVariants}
+            placeholder={usesVariants ? "Set per variant" : undefined}
             onChange={(e) => setStock(e.target.value)}
-            className={inputClass}
+            className={`${inputClass} disabled:opacity-60`}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -229,7 +266,7 @@ export default function ProductForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <label className={labelClass}>Category</label>
           <select
@@ -281,6 +318,18 @@ export default function ProductForm({
       <div className="flex flex-col gap-1.5">
         <label className={labelClass}>Images</label>
         <ImageUploader images={images} onChange={setImages} />
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-lg border border-border p-4">
+        <span className={labelClass}>Options &amp; variants</span>
+        <VariantEditor
+          options={options}
+          onOptionsChange={setOptions}
+          rows={variantRows}
+          onRowsChange={setVariantRows}
+          basePrice={price}
+          images={images}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -342,7 +391,7 @@ export default function ProductForm({
         </p>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <button
           type="submit"
           disabled={submitting}

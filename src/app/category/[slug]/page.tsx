@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPrisma } from "@/lib/db";
 import ProductCard from "@/components/ProductCard";
+import { storeProductInclude, toStoreProduct } from "@/lib/products";
 
 export const revalidate = 60;
 
@@ -34,15 +35,17 @@ export default async function CategoryPage({
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const products = await getPrisma().product.findMany({
-    where: { categoryId: category.id, isActive: true },
-    include: { images: { orderBy: { position: "asc" } }, category: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const products = (
+    await getPrisma().product.findMany({
+      where: { categoryId: category.id, isActive: true },
+      include: storeProductInclude,
+      orderBy: { createdAt: "desc" },
+    })
+  ).map(toStoreProduct);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="mb-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-6 sm:mb-10">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           {category.name}
         </h1>
@@ -50,7 +53,7 @@ export default async function CategoryPage({
           <p className="mt-2 text-muted">{category.description}</p>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

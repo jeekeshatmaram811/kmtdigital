@@ -7,16 +7,24 @@ import { StoreProduct } from "@/lib/types";
 import { formatPrice, discountPercent } from "@/lib/format";
 import { useCart } from "@/context/CartContext";
 import StarRating from "@/components/StarRating";
+import { PLACEHOLDER_IMAGE } from "@/components/ProductGallery";
+import { priceRange } from "@/lib/variants";
 
 export default function ProductCard({ product }: { product: StoreProduct }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
 
-  const discount = discountPercent(product.price, product.originalPrice ?? undefined);
-  const image = product.images[0]?.url ?? "https://placehold.co/600x600?text=No+Image";
-  const outOfStock = product.stock === 0;
-  const savings = product.originalPrice ? product.originalPrice - product.price : 0;
+  const variants = product.variants ?? [];
+  const hasOptions = (product.options?.length ?? 0) > 0 && variants.length > 0;
+  const range = priceRange(product.price, hasOptions ? variants : []);
+  const price = range.min;
+  const discount = discountPercent(price, product.originalPrice ?? undefined);
+  const image = product.images[0]?.url ?? PLACEHOLDER_IMAGE;
+  const outOfStock = hasOptions ? variants.every((v) => v.stock === 0) : product.stock === 0;
+  const savings =
+    product.originalPrice && product.originalPrice > price ? product.originalPrice - price : 0;
   const href = `/products/${product.slug}`;
+  const optionNames = (product.options ?? []).map((o) => o.name);
 
   function handleAdd() {
     addItem({
@@ -50,12 +58,13 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
           src={image}
           alt={product.name}
           fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
           className="object-cover transition duration-500 group-hover:scale-[1.04]"
           unoptimized
         />
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
         <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
           {product.category.name}
         </span>
@@ -71,10 +80,13 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
 
         <div className="mt-auto pt-3">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-lg font-bold text-foreground">
-              {formatPrice(product.price)}
+            <span className="text-base font-bold text-foreground sm:text-lg">
+              {range.min !== range.max && (
+                <span className="mr-1 text-xs font-medium text-muted">From</span>
+              )}
+              {formatPrice(price)}
             </span>
-            {product.originalPrice && (
+            {product.originalPrice && product.originalPrice > price && (
               <span className="text-sm text-muted line-through">
                 {formatPrice(product.originalPrice)}
               </span>
@@ -86,13 +98,23 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
             </p>
           )}
 
-          <button
-            onClick={handleAdd}
-            disabled={outOfStock}
-            className="mt-3 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted"
-          >
-            {outOfStock ? "Sold out" : added ? "Added ✓" : "Add to Cart"}
-          </button>
+          {hasOptions && !outOfStock ? (
+            <Link
+              href={href}
+              title={`Choose ${optionNames.join(" & ")}`}
+              className="mt-3 block w-full rounded-lg border border-accent px-3 py-2.5 text-center text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-foreground"
+            >
+              Choose options
+            </Link>
+          ) : (
+            <button
+              onClick={handleAdd}
+              disabled={outOfStock}
+              className="mt-3 w-full rounded-lg bg-accent px-3 py-2.5 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted"
+            >
+              {outOfStock ? "Sold out" : added ? "Added ✓" : "Add to Cart"}
+            </button>
+          )}
         </div>
       </div>
     </div>

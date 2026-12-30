@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { getRazorpay, getRazorpayKeyId } from "@/lib/razorpay";
 import { getPrisma } from "@/lib/db";
+import { parseVariantOptions, variantLabel } from "@/lib/variants";
 
 type CreateOrderInput = {
-  items?: { productId: string; quantity: number }[];
+  items?: { productId: string; variantId?: string | null; quantity: number }[];
   customer?: { name: string; email: string; phone: string };
   shipping?: { address: string; city: string; state: string; pincode: string };
 };
@@ -38,10 +39,17 @@ export async function POST(request: Request) {
   const productIds = items.map((item) => item.productId);
   const products = await prisma.product.findMany({
     where: { id: { in: productIds } },
-    include: { images: { orderBy: { position: "asc" }, take: 1 } },
+    include: {
+      images: { orderBy: { position: "asc" }, take: 1 },
+      options: { orderBy: { position: "asc" } },
+      variants: true,
+    },
   });
   const productById = new Map(products.map((p) => [p.id, p]));
 
+  // Work out what each cart line is and what it costs from the database,
+  // never from prices the browser sent.
+  const lines = [];
   for (const item of items) {
     const product = productById.get(item.productId);
     if (!product || !product.isActive) {
@@ -50,18 +58,52 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    if (item.quantity < 1 || item.quantity > product.stock) {
+
+    const quantity = Number(item.quantity);
+    let variant: (typeof product.variants)[number] | null = null;
+    if (product.variants.length > 0) {
+      variant = product.variants.find((v) => v.id === item.variantId) ?? null;
+      if (!variant) {
+        return NextResponse.json(
+          { error: `Please choose the options for "${product.name}" again` },
+          { status: 400 }
+        );
+      }
+    } else if (item.variantId) {
       return NextResponse.json(
-        { error: `Not enough stock for "${product.name}"` },
+        { error: "One or more items are no longer available" },
         { status: 400 }
       );
     }
+
+    const label = variant
+      ? variantLabel(
+          parseVariantOptions(variant.options),
+          product.options.map((o) => o.name)
+        )
+      : null;
+    const available = variant ? variant.stock : product.stock;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > available) {
+      return NextResponse.json(
+        { error: `Not enough stock for "${product.name}${label ? ` (${label})` : ""}"` },
+        { status: 400 }
+      );
+    }
+
+    const unitPrice = variant?.price ?? product.price;
+    lines.push({
+      productId: product.id,
+      variantId: variant?.id ?? null,
+      productName: product.name,
+      variantLabel: label,
+      productImage: variant?.imageUrl ?? product.images[0]?.url,
+      unitPrice,
+      quantity,
+      lineTotal: unitPrice * quantity,
+    });
   }
 
-  const subtotal = items.reduce((sum, item) => {
-    const product = productById.get(item.productId)!;
-    return sum + product.price * item.quantity;
-  }, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
 
   const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } });
   const freeShippingThreshold = settings?.freeShippingThreshold ?? null;
@@ -102,19 +144,7 @@ export async function POST(request: Request) {
         shippingCity: shipping.city,
         shippingState: shipping.state,
         shippingPincode: shipping.pincode,
-        items: {
-          create: items.map((item) => {
-            const product = productById.get(item.productId)!;
-            return {
-              productId: product.id,
-              productName: product.name,
-              productImage: product.images[0]?.url,
-              unitPrice: product.price,
-              quantity: item.quantity,
-              lineTotal: product.price * item.quantity,
-            };
-          }),
-        },
+        items: { create: lines },
       },
     });
 

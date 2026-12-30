@@ -8,13 +8,13 @@ export default async function CheckoutSuccessPage({
   const { order } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16 text-center">
+    <div className="mx-auto max-w-2xl px-4 py-12 text-center sm:px-6 sm:py-16">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/15 text-3xl">
         🎉
       </div>
-      <h1 className="mt-6 text-3xl font-bold text-foreground">Order placed!</h1>
+      <h1 className="mt-6 text-2xl sm:text-3xl font-bold text-foreground">Order placed!</h1>
       {order && (
-        <p className="mt-2 text-lg font-semibold text-foreground">
+        <p className="mt-2 break-all text-lg font-semibold text-foreground">
           Order number: {order}
         </p>
       )}

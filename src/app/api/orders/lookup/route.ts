@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     shippingPincode: order.shippingPincode,
     items: order.items.map((item) => ({
       productName: item.productName,
+      variantLabel: item.variantLabel,
       quantity: item.quantity,
       lineTotal: item.lineTotal,
     })),

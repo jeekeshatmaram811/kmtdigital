@@ -27,7 +27,7 @@ export default async function AdminOrdersPage({
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <h1 className="mb-6 text-2xl font-bold text-foreground">Orders</h1>
 
       <form className="mb-4 flex gap-2 text-sm">
@@ -51,8 +51,8 @@ export default async function AdminOrdersPage({
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">Order</th>

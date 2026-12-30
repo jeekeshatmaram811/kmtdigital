@@ -7,6 +7,9 @@ import ImageUploader from "./ImageUploader";
 type Settings = {
   siteName: string;
   logoUrl: string | null;
+  heroImageUrl: string | null;
+  heroHeading: string | null;
+  heroSubheading: string | null;
   razorpayKeyId: string | null;
   razorpayKeySecret: string | null;
   contactEmail: string | null;
@@ -27,7 +30,7 @@ type Settings = {
 };
 
 const inputClass =
-  "rounded-md border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
+  "w-full min-w-0 rounded-md border border-border bg-background px-4 py-2.5 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
 const labelClass = "text-sm font-medium text-foreground";
 
 function Field({
@@ -61,6 +64,9 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [siteName, setSiteName] = useState(settings.siteName);
   const [logoUrl, setLogoUrl] = useState(settings.logoUrl ?? "");
+  const [heroImageUrl, setHeroImageUrl] = useState(settings.heroImageUrl ?? "");
+  const [heroHeading, setHeroHeading] = useState(settings.heroHeading ?? "");
+  const [heroSubheading, setHeroSubheading] = useState(settings.heroSubheading ?? "");
   const [razorpayKeyId, setRazorpayKeyId] = useState(settings.razorpayKeyId ?? "");
   const [razorpayKeySecret, setRazorpayKeySecret] = useState(
     settings.razorpayKeySecret ?? ""
@@ -98,6 +104,9 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
     const payload = {
       siteName,
       logoUrl: logoUrl || null,
+      heroImageUrl: heroImageUrl || null,
+      heroHeading: heroHeading.trim() || null,
+      heroSubheading: heroSubheading.trim() || null,
       razorpayKeyId: razorpayKeyId || null,
       razorpayKeySecret: razorpayKeySecret || null,
       contactEmail: contactEmail || null,
@@ -149,6 +158,38 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
       </section>
 
       <section className="flex flex-col gap-4">
+        <h2 className="text-lg font-semibold text-foreground">Homepage hero</h2>
+        <p className="text-sm text-muted">
+          The hero shows a collage of four photos. The image you upload here
+          becomes the first, larger photo; the rest come from your products.
+          A square or portrait photo works best.
+        </p>
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass}>Hero image</label>
+          <ImageUploader
+            images={heroImageUrl ? [{ url: heroImageUrl }] : []}
+            onChange={(images) => setHeroImageUrl(images[images.length - 1]?.url ?? "")}
+          />
+        </div>
+        <Field
+          label="Heading"
+          value={heroHeading}
+          onChange={setHeroHeading}
+          placeholder="Artisanal Home Decor, Modern Kitchenware & Trending Clothing"
+        />
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass}>Subheading</label>
+          <textarea
+            rows={2}
+            value={heroSubheading}
+            onChange={(e) => setHeroSubheading(e.target.value)}
+            placeholder="Curated collections to brighten every corner of your life. Handcrafted, stylish, and made for modern living."
+            className={inputClass}
+          />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-foreground">
           Payment Gateway (Razorpay)
         </h2>
@@ -166,7 +207,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
           <code>rzp_live_</code>. Leave both blank to keep using the server's
           default keys.
         </p>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Razorpay Key ID"
             value={razorpayKeyId}
@@ -185,7 +226,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-foreground">Contact</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Contact Email" value={contactEmail} onChange={setContactEmail} />
           <Field label="Contact Phone" value={contactPhone} onChange={setContactPhone} />
         </div>
@@ -194,7 +235,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-foreground">Social Links</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Facebook" value={socialFacebook} onChange={setSocialFacebook} />
           <Field label="Instagram" value={socialInstagram} onChange={setSocialInstagram} />
           <Field label="Twitter / X" value={socialTwitter} onChange={setSocialTwitter} />
@@ -206,7 +247,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
         <h2 className="text-lg font-semibold text-foreground">
           Analytics &amp; Tracking
         </h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Google Tag Manager ID"
             value={gtmId}
@@ -254,7 +295,7 @@ export default function SettingsForm({ settings }: { settings: Settings }) {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold text-foreground">Shipping</h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             label="Free Shipping Threshold (₹)"
             value={freeShippingThreshold}

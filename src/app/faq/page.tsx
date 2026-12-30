@@ -39,8 +39,8 @@ export default async function FaqPage() {
     : staticFaqs;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-2xl font-bold sm:text-3xl tracking-tight text-foreground">
         Frequently Asked Questions
       </h1>
       <div className="mt-8 flex flex-col gap-2">

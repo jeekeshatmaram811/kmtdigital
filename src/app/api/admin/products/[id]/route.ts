@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getPrisma } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
+import { saveProductVariants, VariantInputError, type VariantInput } from "@/lib/saveVariants";
+import type { OptionInput } from "@/lib/variants";
 
 type ImageInput = { url: string; altText?: string };
 
@@ -21,6 +23,8 @@ type ProductInput = {
   seoDescription?: string | null;
   categoryId?: string;
   images?: ImageInput[];
+  options?: OptionInput[];
+  variants?: VariantInput[];
 };
 
 export async function PATCH(
@@ -48,6 +52,12 @@ export async function PATCH(
         await tx.productImage.deleteMany({ where: { productId: id } });
       }
 
+      // With options, stock lives on each variant and the product holds the total.
+      let variantStock: number | null = null;
+      if (body.options !== undefined) {
+        variantStock = await saveProductVariants(tx, id, body.options, body.variants ?? []);
+      }
+
       return tx.product.update({
         where: { id },
         data: {
@@ -57,7 +67,9 @@ export async function PATCH(
           ...(body.price !== undefined && { price: body.price }),
           ...(body.originalPrice !== undefined && { originalPrice: body.originalPrice }),
           ...(body.sku !== undefined && { sku: body.sku }),
-          ...(body.stock !== undefined && { stock: body.stock }),
+          ...(variantStock !== null
+            ? { stock: variantStock }
+            : body.stock !== undefined && { stock: body.stock }),
           ...(body.isActive !== undefined && { isActive: body.isActive }),
           ...(body.rating !== undefined && { rating: body.rating }),
           ...(body.reviewCount !== undefined && { reviewCount: body.reviewCount }),
@@ -75,13 +87,16 @@ export async function PATCH(
             },
           }),
         },
-        include: { images: true, category: true },
+        include: { images: true, category: true, options: true, variants: true },
       });
     });
 
     revalidatePath("/", "layout");
     return NextResponse.json(product);
-  } catch {
+  } catch (error) {
+    if (error instanceof VariantInputError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     return NextResponse.json(
       { error: "Could not update product" },
       { status: 400 }

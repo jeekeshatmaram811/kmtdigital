@@ -29,9 +29,9 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
       <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {stats.map((stat) => (
           <div
             key={stat.label}
@@ -40,7 +40,7 @@ export default async function AdminDashboardPage() {
             <p className="text-xs uppercase tracking-wide text-muted">
               {stat.label}
             </p>
-            <p className="mt-1 text-xl font-bold text-foreground">{stat.value}</p>
+            <p className="mt-1 break-words text-xl font-bold text-foreground">{stat.value}</p>
           </div>
         ))}
       </div>

@@ -68,8 +68,16 @@ export async function POST(request: Request) {
       }
 
       for (const item of existing.items) {
+        if (item.variantId) {
+          await tx.productVariant.updateMany({
+            where: { id: item.variantId },
+            data: { stock: { decrement: item.quantity } },
+          });
+        }
+        // The product's stock is the total across its variants, so it goes
+        // down either way.
         if (item.productId) {
-          await tx.product.update({
+          await tx.product.updateMany({
             where: { id: item.productId },
             data: { stock: { decrement: item.quantity } },
           });

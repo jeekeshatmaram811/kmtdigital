@@ -20,9 +20,9 @@ export default async function AdminOrderDetailPage({
   if (!order) notFound();
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="break-all text-xl font-bold text-foreground sm:text-2xl">
           Order {order.orderNumber}
         </h1>
         <OrderStatusSelect orderId={order.id} status={order.status} />
@@ -49,17 +49,17 @@ export default async function AdminOrderDetailPage({
 
         <div className="rounded-lg border border-border bg-surface p-4 sm:col-span-2">
           <h2 className="mb-2 text-sm font-semibold text-foreground">Payment</h2>
-          <p className="text-sm text-muted">
+          <p className="break-all text-sm text-muted">
             Razorpay Order ID: {order.razorpayOrderId ?? "—"}
           </p>
-          <p className="text-sm text-muted">
+          <p className="break-all text-sm text-muted">
             Razorpay Payment ID: {order.razorpayPaymentId ?? "—"}
           </p>
         </div>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-left text-sm">
+      <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+        <table className="w-full min-w-[480px] text-left text-sm">
           <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">Item</th>
@@ -71,7 +71,12 @@ export default async function AdminOrderDetailPage({
           <tbody>
             {order.items.map((item) => (
               <tr key={item.id} className="border-t border-border">
-                <td className="px-4 py-3 text-foreground">{item.productName}</td>
+                <td className="px-4 py-3 text-foreground">
+                  {item.productName}
+                  {item.variantLabel && (
+                    <span className="block text-xs text-muted">{item.variantLabel}</span>
+                  )}
+                </td>
                 <td className="px-4 py-3 text-muted">{formatPrice(item.unitPrice)}</td>
                 <td className="px-4 py-3 text-muted">{item.quantity}</td>
                 <td className="px-4 py-3 text-foreground">

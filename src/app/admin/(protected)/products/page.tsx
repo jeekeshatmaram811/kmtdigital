@@ -28,8 +28,8 @@ export default async function AdminProductsPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">Products</h1>
         <Link
           href="/admin/products/new"
@@ -44,7 +44,7 @@ export default async function AdminProductsPage({
           name="q"
           defaultValue={q}
           placeholder="Search by name…"
-          className="rounded-md border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
+          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 text-foreground placeholder:text-muted focus:border-accent focus:outline-none sm:flex-none"
         />
         <select
           name="status"
@@ -75,8 +75,8 @@ export default async function AdminProductsPage({
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">Product</th>

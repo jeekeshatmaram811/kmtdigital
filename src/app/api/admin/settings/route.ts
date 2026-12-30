@@ -5,6 +5,9 @@ import { getPrisma } from "@/lib/db";
 type SettingsInput = {
   siteName?: string;
   logoUrl?: string | null;
+  heroImageUrl?: string | null;
+  heroHeading?: string | null;
+  heroSubheading?: string | null;
   razorpayKeyId?: string | null;
   razorpayKeySecret?: string | null;
   contactEmail?: string | null;

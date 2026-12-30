@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatPrice } from "@/lib/format";
 
 const inputClass =
-  "rounded-md border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
+  "w-full min-w-0 rounded-md border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted focus:border-accent focus:outline-none";
 
 type OrderResult = {
   orderNumber: string;
@@ -15,7 +15,12 @@ type OrderResult = {
   shippingCity: string;
   shippingState: string;
   shippingPincode: string;
-  items: { productName: string; quantity: number; lineTotal: number }[];
+  items: {
+    productName: string;
+    variantLabel: string | null;
+    quantity: number;
+    lineTotal: number;
+  }[];
 };
 
 export default function TrackOrderPage() {
@@ -51,7 +56,7 @@ export default function TrackOrderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="mb-2 text-2xl font-bold text-foreground">Track Order</h1>
       <p className="mb-6 text-muted">
         Enter your order number and the email or phone number you used at checkout.
@@ -76,9 +81,9 @@ export default function TrackOrderPage() {
       )}
 
       {order && (
-        <div className="mt-8 rounded-lg border border-border bg-surface p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-foreground">
+        <div className="mt-8 rounded-lg border border-border bg-surface p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="break-all text-lg font-semibold text-foreground">
               {order.orderNumber}
             </h2>
             <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-accent">
@@ -91,11 +96,14 @@ export default function TrackOrderPage() {
 
           <ul className="mt-4 flex flex-col gap-2 text-sm">
             {order.items.map((item, i) => (
-              <li key={i} className="flex items-center justify-between text-foreground">
-                <span>
+              <li key={i} className="flex items-start justify-between gap-3 text-foreground">
+                <span className="min-w-0">
                   {item.productName} × {item.quantity}
+                  {item.variantLabel && (
+                    <span className="block text-xs text-muted">{item.variantLabel}</span>
+                  )}
                 </span>
-                <span>{formatPrice(item.lineTotal)}</span>
+                <span className="shrink-0">{formatPrice(item.lineTotal)}</span>
               </li>
             ))}
           </ul>
