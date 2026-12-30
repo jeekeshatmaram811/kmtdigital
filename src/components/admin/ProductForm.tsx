@@ -317,6 +317,10 @@ export default function ProductForm({
 
       <div className="flex flex-col gap-1.5">
         <label className={labelClass}>Images</label>
+        <p className="text-xs text-muted">
+          Square photos, 1200 × 1200 px (at least 1000 × 1000), JPG or WebP,
+          under 1 MB each (4 MB max). The first photo is the main one.
+        </p>
         <ImageUploader images={images} onChange={setImages} />
       </div>
 
